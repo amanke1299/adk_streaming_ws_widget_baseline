@@ -1,0 +1,62 @@
+widgets:
+  kpi_cards:
+    description: "Key metrics and deltas - perfect for stock prices, market data"
+    trigger_keywords: 
+      - "kpi"
+      - "metrics"
+      - "summary"
+      - "highlights"
+      - "price"
+      - "stock"
+      - "market"
+      - "nasdaq"
+      - "sp500"
+      - "dow"
+      - "change"
+      - "performance"
+      - "quote"
+    template:
+      widget_type: "kpi_cards"
+      payload:
+        title: "{{title}}"
+        kpis: "{{kpis}}"
+  table:
+    description: "Tabular comparison - for comparing stocks, companies, or market data"
+    trigger_keywords: 
+      - "compare"
+      - "comparison"
+      - "table"
+      - "list"
+      - "vs"
+      - "versus"
+      - "rankings"
+      - "competitors"
+      - "alternatives"
+      - "etf"
+      - "mutual fund"
+    template:
+      widget_type: "table"
+      payload:
+        title: "{{title}}"
+        columns: "{{columns}}"
+        rows: "{{rows}}"
+  timeseries_chart:
+    description: "Time series chart - for trends, price movements, and historical data"
+    trigger_keywords: 
+      - "trend"
+      - "over time"
+      - "timeseries"
+      - "time series"
+      - "chart"
+      - "history"
+      - "historical"
+      - "performance"
+      - "movement"
+      - "gains"
+      - "decline"
+      - "momentum"
+    template:
+      widget_type: "timeseries_chart"
+      payload:
+        title: "{{title}}"
+        series: "{{series}}"

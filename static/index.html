@@ -1,0 +1,399 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>ADK Streaming WS + Widgets (Audio & Text)</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+      margin: 0;
+      padding: 20px;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+    }
+
+    .container {
+      max-width: 1000px;
+      margin: 0 auto;
+      background: white;
+      border-radius: 12px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+      overflow: hidden;
+    }
+
+    header {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      padding: 30px;
+      text-align: center;
+    }
+
+    header h1 {
+      margin: 0 0 10px 0;
+      font-size: 28px;
+    }
+
+    header p {
+      margin: 0;
+      opacity: 0.9;
+      font-size: 14px;
+    }
+
+    .controls {
+      padding: 20px 30px;
+      background: #f8f9fa;
+      border-bottom: 1px solid #e9ecef;
+      display: flex;
+      gap: 15px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .modality-selector {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .modality-selector label {
+      font-weight: 600;
+      font-size: 14px;
+      color: #333;
+    }
+
+    .btn {
+      padding: 8px 16px;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 500;
+      transition: all 0.3s ease;
+      outline: none;
+    }
+
+    .btn-modality {
+      background: #e9ecef;
+      color: #333;
+      border: 2px solid #dee2e6;
+    }
+
+    .btn-modality.active {
+      background: #667eea;
+      color: white;
+      border-color: #667eea;
+    }
+
+    .btn-modality:hover:not(.active) {
+      background: #dee2e6;
+    }
+
+    .btn-primary {
+      background: #667eea;
+      color: white;
+    }
+
+    .btn-primary:hover {
+      background: #5568d3;
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+    }
+
+    .btn-primary:disabled {
+      background: #ccc;
+      cursor: not-allowed;
+      transform: none;
+      box-shadow: none;
+    }
+
+    .btn-secondary {
+      background: #764ba2;
+      color: white;
+    }
+
+    .btn-secondary:hover {
+      background: #5d3a7a;
+    }
+
+    .btn-secondary:disabled {
+      background: #ccc;
+      cursor: not-allowed;
+    }
+
+    .audio-controls {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .status-indicator {
+      display: inline-block;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: #dc3545;
+      animation: none;
+    }
+
+    .status-indicator.connected {
+      background: #28a745;
+      animation: pulse 2s infinite;
+    }
+
+    .status-indicator.recording {
+      background: #ffc107;
+      animation: pulse 0.5s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.5; }
+    }
+
+    .content {
+      display: flex;
+      gap: 20px;
+      padding: 20px 30px;
+      min-height: 400px;
+    }
+
+    .main-panel {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .side-panel {
+      width: 300px;
+      border-left: 1px solid #e9ecef;
+      padding-left: 20px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .panel-section {
+      margin-bottom: 20px;
+    }
+
+    .panel-title {
+      font-weight: 600;
+      font-size: 14px;
+      color: #333;
+      margin-bottom: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .messages-container {
+      flex: 1;
+      border: 1px solid #e9ecef;
+      border-radius: 8px;
+      padding: 15px;
+      overflow-y: auto;
+      background: #fafbfc;
+      margin-bottom: 15px;
+      font-size: 14px;
+      line-height: 1.6;
+    }
+
+    .message {
+      margin-bottom: 10px;
+      padding: 8px 12px;
+      border-radius: 6px;
+      word-wrap: break-word;
+    }
+
+    .message.user {
+      background: #e7f3ff;
+      border-left: 3px solid #667eea;
+      color: #333;
+    }
+
+    .message.system {
+      background: #f0f0f0;
+      border-left: 3px solid #999;
+      color: #666;
+      font-size: 13px;
+    }
+
+    .message.error {
+      background: #ffe7e7;
+      border-left: 3px solid #dc3545;
+      color: #721c24;
+    }
+
+    .message.agent {
+      background: #f0f8ff;
+      border-left: 3px solid #764ba2;
+      color: #333;
+    }
+
+    .input-group {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 15px;
+    }
+
+    .input-group input {
+      flex: 1;
+      padding: 12px;
+      border: 1px solid #dee2e6;
+      border-radius: 6px;
+      font-size: 14px;
+      font-family: inherit;
+      transition: border-color 0.3s;
+    }
+
+    .input-group input:focus {
+      outline: none;
+      border-color: #667eea;
+      box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+    }
+
+    .transcript {
+      border: 1px solid #e9ecef;
+      border-radius: 8px;
+      padding: 12px;
+      background: #fafbfc;
+      font-size: 13px;
+      max-height: 150px;
+      overflow-y: auto;
+      margin-bottom: 15px;
+      font-family: 'Monaco', 'Courier New', monospace;
+      white-space: pre-wrap;
+      word-wrap: break-word;
+    }
+
+    .widget-container {
+      border: 1px solid #e9ecef;
+      border-radius: 8px;
+      padding: 12px;
+      background: #fafbfc;
+      font-size: 13px;
+      max-height: 150px;
+      overflow-y: auto;
+      font-family: 'Monaco', 'Courier New', monospace;
+      white-space: pre-wrap;
+      word-wrap: break-word;
+    }
+
+    .connection-status {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      padding: 8px 12px;
+      background: #f0f0f0;
+      border-radius: 6px;
+      margin-bottom: 15px;
+    }
+
+    .connection-status.connected {
+      background: #d4edda;
+      color: #155724;
+    }
+
+    .connection-status.disconnected {
+      background: #f8d7da;
+      color: #721c24;
+    }
+
+    .visualizer {
+      width: 100%;
+      height: 60px;
+      background: #f0f0f0;
+      border-radius: 6px;
+      border: 1px solid #e9ecef;
+      margin-bottom: 15px;
+    }
+
+    canvas {
+      width: 100%;
+      height: 100%;
+      border-radius: 6px;
+    }
+
+    @media (max-width: 768px) {
+      .content {
+        flex-direction: column;
+      }
+
+      .side-panel {
+        width: 100%;
+        border-left: none;
+        border-top: 1px solid #e9ecef;
+        padding-left: 0;
+        padding-top: 20px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>🎙️ ADK Streaming WebSocket + Widgets</h1>
+      <p>Multi-modal AI Agent with Real-time Audio & Text</p>
+    </header>
+
+    <div class="controls">
+      <div class="modality-selector">
+        <label>Modality:</label>
+        <button class="btn btn-modality active" data-modality="TEXT">📝 Text</button>
+        <button class="btn btn-modality" data-modality="AUDIO">🎤 Audio</button>
+      </div>
+
+      <div class="audio-controls" id="audioControls" style="display: none;">
+        <button class="btn btn-secondary" id="startAudioBtn">🎤 Start Audio</button>
+        <button class="btn btn-secondary" id="stopAudioBtn" disabled>⏹️ Stop Audio</button>
+      </div>
+
+      <div style="margin-left: auto; display: flex; align-items: center; gap: 8px;">
+        <span class="status-indicator" id="statusIndicator"></span>
+        <span id="connectionStatus">Disconnected</span>
+      </div>
+    </div>
+
+    <div class="content">
+      <div class="main-panel">
+        <div class="messages-container" id="messagesContainer"></div>
+
+        <div class="input-group">
+          <input
+            type="text"
+            id="messageInput"
+            placeholder="Type a message or enable audio to speak..."
+            disabled
+          />
+          <button class="btn btn-primary" id="sendBtn" disabled>Send</button>
+        </div>
+      </div>
+
+      <div class="side-panel">
+        <div class="panel-section">
+          <div class="connection-status disconnected" id="connStatus">
+            <span class="status-indicator" id="statusIndicator2"></span>
+            <span>Disconnected</span>
+          </div>
+        </div>
+
+        <div class="panel-section">
+          <div class="panel-title">📊 Transcript</div>
+          <div class="transcript" id="transcript"></div>
+        </div>
+
+        <div class="panel-section">
+          <div class="panel-title">🎨 Widget Output</div>
+          <div class="widget-container" id="widgetOutput"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="/static/js/app.js" type="module"></script>
+</body>
+</html>
